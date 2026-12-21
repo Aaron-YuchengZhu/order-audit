@@ -67,6 +67,25 @@ def _run(cmd, **kw):
     return subprocess.call(cmd, **kw)
 
 
+def preflight():
+    """运行前环境检查（2.7.2）。
+
+    口径：用户不懂技术、反复传包，只需知道「现在能不能用」。
+      - 核心依赖（openpyxl/xlrd）静默检查，就绪→不打印任何东西，直接跑；
+      - 核心依赖缺失→打印一句官方话并返回 False，终止核对；
+      - OCR 依赖不检查、不提示：默认核对只走 Excel/CSV，不需要 OCR。
+        仅当用户显式 --preprocess 时文档处理层才需要 OCR，那种情况由
+        run_docproc 自己处理，不在这里打扰普通用户。
+    """
+    for _mod in ('openpyxl', 'xlrd'):
+        try:
+            __import__(_mod)
+        except ImportError:
+            print('当前环境暂无法执行核对，请联系管理员处理后重试。')
+            return False
+    return True
+
+
 def write_standard_report(json_path, out_path):
     """把 standard_audit.json 转成同格式 6 列核对报告。"""
     import json as _json
@@ -144,6 +163,9 @@ def main(argv=None):
     out = os.path.abspath(args.out or os.path.join(pkg, '核对结果'))
     os.makedirs(out, exist_ok=True)
     sys.path.insert(0, PY)
+
+    if not preflight():
+        return 1
 
     route, info = choose_route(pkg)
     print('选路: %s%s' % (route, ('（%s）' % os.path.basename(info)) if info else ''))

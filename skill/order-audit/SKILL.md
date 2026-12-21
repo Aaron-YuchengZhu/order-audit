@@ -3,7 +3,7 @@ name: order-audit
 description: Audit optical lens orders from multiple customers via profiles by mapping product names across PO, internal task sheet (merge sheet) and PI/CI invoice, checking same product, quantity match and invoice price correctness. Use for 核价, 品名映射 or PI/PO/二维表 checks. Do not use to create invoices.
 ---
 
-> 版本：2.7.1（泛化测试补丁：`filetokens.py` 的 HCT/HMC/PMC/EMI 正则去掉 `\b` 边界，改为前后非字母数字断言，中文品名紧邻膜层码如「高散HCT MR7」也能报出 PO 文件名 HCT 缺失；11 组定向用例全通过，28/泛化零漂移，32 状态分桶零漂移。）
+> 版本：2.7.2（运行前极简预检：`router.py` 启动即静默检查核心依赖，就绪零输出直接跑；核心依赖缺失才打印一句「当前环境暂无法执行核对，请联系管理员处理后重试。」并终止。**不检查、不提示 OCR**——普通核对只走 Excel/CSV，OCR 仅显式 `--preprocess` 时用，不打扰不懂技术的业务用户。skill 本体与 OCR 依赖拆包分发：企业版只发 skill 本体，OCR 依赖包由用户按需自放。）2.7.1 曾修泛化补丁：`filetokens.py` 的 HCT/HMC/PMC/EMI 正则去掉 `\b` 边界，中文品名紧邻膜层码如「高散HCT MR7」也能报出 PO 文件名 HCT 缺失（11 组定向用例全通过，28/泛化零漂移，32 状态分桶零漂移）。
 >
 > 2.7.0：光度写反纯 missing_extra 早退修复、Base 弯度数量档位核对、PO 文件名技术 token 核对；详见 CHANGELOG。
 >
@@ -70,6 +70,11 @@ PDF 文本层优先、无文本层才 OCR；OCR 按坐标还原行；微信聊�
 无需安装、无需配 PYTHONPATH；只要一台装了 Python 3.8+ 的电脑即可。
 OCR/PDF 依赖（RapidOCR + PyMuPDF，CPU 即可）为**独立包**，按下面「OCR 依赖安装」装到指定目录。
 不装也能做 Excel 三方核对，只有 `--preprocess`（PDF/图片/截图规整）才需要。
+
+**运行前预检（2.7.2，用户无感）**：经 `router.py` 入口核对时，启动即静默检查核心依赖——
+就绪则零输出直接开跑；仅当核心依赖缺失才打印一句「当前环境暂无法执行核对，请联系管理员处理后重试。」并终止。
+预检**不检查、不提示 OCR**：业务用户反复传包，只关心「现在能不能用」，不该被技术细节打扰。
+管理员排查才用下面的 `bootstrap.py --doctor`（会打印 openpyxl/xlrd/OCR 全状态）。
 
 ```powershell
 # 1) 检查环境（打印 openpyxl/xlrd/OCR 状态；缺依赖时给修复命令）

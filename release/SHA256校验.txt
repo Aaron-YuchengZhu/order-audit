@@ -1,3 +1,2 @@
-885bb01c725cd8f115654469009c39a0c41eb50f9848c029f2959b4f2acfc181  order-audit-v2.7.1.zip
+a32a11596cd11c0f419bbdeef10304ee0c220e9cdc575c10739ce668ebad75b6  order-audit-v2.7.2.zip
 82fd4ccf7b1b07e519d5b7b52afeb0e18565188495adbc4840c984e8bece6c7f  ocr-deps-v2.4.2-py313-win64.zip
-9d52f5505c5d26b33d81c65801ec44b8e8c0b750aa8cdc9abf7cb37fbdb2c039  order-audit-v2.7.1-完整交付包-py313-win64.zip
