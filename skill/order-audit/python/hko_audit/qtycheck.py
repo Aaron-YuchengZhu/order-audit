@@ -995,8 +995,11 @@ def check_order_qty(mf, po_files=None, strict=False, profile='hko',
             if i < len(mismatch_locs) and tag_txt not in mismatch_locs[i]:
                 mismatch_locs[i] = mismatch_locs[i] + tag_txt
 
+    # 2.7.0：pure written-reverse 场景只有 missing_extra，不能再早退。
+    # 之前 missing_extra 的显性化在这段 return 之后，导致 +1.50/-0.25 →
+    # -1.50/-0.25 这类纯写反内部已配对但报告 findings=0。
     if (not mismatch_details and not dv_diffs and ext_diff is None
-            and not arrow_diffs):
+            and not arrow_diffs and not missing_extra):
         return power_findings, notes
 
     matrix_label_mismatch = bool(mismatch_details)
@@ -1091,11 +1094,15 @@ def check_order_qty(mf, po_files=None, strict=False, profile='hko',
                    'should': '；'.join(shoulds), 'actual': '；'.join(actuals),
                    'locations': locations}
         findings = [finding]
-    else:
+    elif not missing_extra:
         # 无法定位具体格子（如 PO/二维表口径差）：软短句，不套硬模板
         findings = [{'step_name': '二维表填位', 'level': '需人工复核',
                      'detail': '数量差异未能定位；需人工复核后重测；复核位置见问题文件名处',
                      'should': '—', 'actual': '—', 'locations': locations}]
+    else:
+        # 2.7.0：只有双向缺失/写反时，下面 missing_extra 段会出精确箭头，
+        # 不再叠加「数量差异未能定位」软句。
+        findings = []
 
     # ---- 2.6.3 逐格箭头 finding：PO 矩阵 vs 二维表共有坐标数量不等 ----
     # 问题列短句 + 位置列箭头（sph=X cyl=Y：应为→实为），≤8 格超出计数。

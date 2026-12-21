@@ -452,14 +452,14 @@ def _product_checks(res, mf, rows, iv, files, merges, invoices, mapping_info,
         pass  # 光度矩阵核对是增强项，解析失败不影响主核对
     # ---- 数量五类判定（2.5.3 阶段 2）：二维表内部小计/标签/明细矩阵 + 双光逐格 vs PO ----
     # 与品名判定正交，namecheck/fivestep 两条路径都要跑；PO 按订单号圈定（同 legacy 每单 e.POFiles）。
+    _inv_srcs = {getattr(i, 'source', '') for i in invoices}
+    _order_no = (res.order or os.path.basename(mf)).strip()
+    _po_files_q = [f for f in files
+                   if f not in merges and f.lower().endswith(('.xls', '.xlsx'))
+                   and os.path.basename(f) not in _inv_srcs
+                   and _order_no in os.path.basename(f)]
     try:
         from . import qtycheck
-        _inv_srcs = {getattr(i, 'source', '') for i in invoices}
-        _order_no = (res.order or os.path.basename(mf)).strip()
-        _po_files_q = [f for f in files
-                       if f not in merges and f.lower().endswith(('.xls', '.xlsx'))
-                       and os.path.basename(f) not in _inv_srcs
-                       and _order_no in os.path.basename(f)]
         # 跨单据合计口径（legacy L2215）：有 PO 用 PO 数量，否则退回 PI。
         _po_qty = sum(float(ln.qty or 0) for g in (po_groups or []) for ln in g.lines) \
             if po_groups else None
@@ -484,6 +484,35 @@ def _product_checks(res, mf, rows, iv, files, merges, invoices, mapping_info,
             res.notes.append('【需确认】' + _n)
     except Exception as _e:
         res.notes.append('【数量判定异常】%r' % (_e,))
+
+    # ---- 2.7.0 Base（弯度）明细核对：PO Diameter/Base/Order QTY vs 二维表 Base/数量 ----
+    try:
+        from . import basecheck as _bc
+        _base_findings, _base_notes = _bc.check_order(_po_files_q, mf)
+        step_findings.extend(_base_findings)
+        for _n in _base_notes:
+            res.notes.append('【Base明细】' + _n)
+    except Exception as _e:
+        res.notes.append('【Base判定异常】%r' % (_e,))
+
+    # ---- 2.7.0 PO 文件名技术 token 核对：UV++ / HCT / MR-8 等 ----
+    try:
+        from . import filetokens as _ft
+        _po_candidates = [f for f in files
+                          if f not in merges
+                          and f.lower().endswith(('.xls', '.xlsx'))
+                          and os.path.basename(f) not in _inv_srcs
+                          and _order_no in os.path.basename(f)]
+        if not _po_candidates:
+            _po_candidates = list(_po_files_q)
+        if _po_candidates:
+            _token_findings, _covered = _ft.check_order(_po_candidates[0], mf)
+            if _covered:
+                # namecheck 用归一化 UV400；文件名行保留原始 UV++，去重
+                step_findings = _ft.suppress_namecheck_coat(step_findings, _covered)
+            step_findings.extend(_token_findings)
+    except Exception as _e:
+        res.notes.append('【文件名token判定异常】%r' % (_e,))
 
     # 金额校验（逐行小计 + 票面合计）
     calc, amount_bad = 0.0, []
