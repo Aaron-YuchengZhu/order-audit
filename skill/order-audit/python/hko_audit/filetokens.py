@@ -21,10 +21,11 @@ from .fivestep import STEPS, _diameters
 _COAT_TOKENS = [
     ('UV400', r'UV\s*\+{2,3}|UV\s*-?\s*400'),
     ('UV420', r'UV\s*-?\s*420'),
-    ('HCT', r'\bHCT\b'),
-    ('HMC', r'\bHMC\b'),
-    ('PMC', r'\bPMC\b'),
-    ('EMI', r'\bEMI\b'),
+    # 中文品名紧邻膜层码（如「高散HCT MR7」）时 \b 不成立，改用前后非字母数字断言。
+    ('HCT', r'(?<![A-Za-z0-9])HCT(?![A-Za-z0-9])'),
+    ('HMC', r'(?<![A-Za-z0-9])HMC(?![A-Za-z0-9])'),
+    ('PMC', r'(?<![A-Za-z0-9])PMC(?![A-Za-z0-9])'),
+    ('EMI', r'(?<![A-Za-z0-9])EMI(?![A-Za-z0-9])'),
 ]
 _MAT_TOKENS = [
     ('MR', r'\bMR\s*[-– ]?\s*(\d{1,2})\b'),

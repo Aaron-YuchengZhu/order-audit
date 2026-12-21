@@ -3,7 +3,9 @@ name: order-audit
 description: Audit optical lens orders from multiple customers via profiles by mapping product names across PO, internal task sheet (merge sheet) and PI/CI invoice, checking same product, quantity match and invoice price correctness. Use for 核价, 品名映射 or PI/PO/二维表 checks. Do not use to create invoices.
 ---
 
-> 版本：2.7.0（规则补全：① 光度写反纯 missing_extra 早退修复，2612399 `+1.50/-0.25 → -1.50/-0.25` 进报告；② 新增 Base（弯度）明细核对，PO `Diameter|Base|Order QTY` 对比二维表 `Base|数量`，个位编码位抹除（501→500、707→700、59→50），2612413 `500→300` 报出；③ 新增 PO 文件名技术 token 核对，仅在二维表同直径品名格出现技术 token 冲突时启用，保留原文 `UV++`，2612416 `PO文件名膜层：UV++ → 空` 报出；④ 28/泛化零漂移，32 状态分桶零漂移且新增 1 条真实 Base 数量差异；doctor 4/4。）
+> 版本：2.7.1（泛化测试补丁：`filetokens.py` 的 HCT/HMC/PMC/EMI 正则去掉 `\b` 边界，改为前后非字母数字断言，中文品名紧邻膜层码如「高散HCT MR7」也能报出 PO 文件名 HCT 缺失；11 组定向用例全通过，28/泛化零漂移，32 状态分桶零漂移。）
+>
+> 2.7.0：光度写反纯 missing_extra 早退修复、Base 弯度数量档位核对、PO 文件名技术 token 核对；详见 CHANGELOG。
 >
 > 2.6.6：报告箭头化、位置区域化、对外措辞统一；详见 CHANGELOG。
 >

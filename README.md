@@ -1,6 +1,6 @@
 # order-audit — 订单三方核查工具
 
-> 当前版本 **2.7.0**（2026-12-21） · 逐次改动权威记录见 [CHANGELOG.md](CHANGELOG.md)
+> 当前版本 **2.7.1**（2026-12-21） · 逐次改动权威记录见 [CHANGELOG.md](CHANGELOG.md)
 > 仓库：https://github.com/Aaron-YuchengZhu/order-audit
 
 光学镜片订单的**三方核查** skill：把客户 PO、内部合并二维表、PI/CI 发票放在一起，只回答三件事——
@@ -23,7 +23,7 @@
 | `订单核对标准化空表.xlsx` | 标准表模板（空表） |
 | `README.md` / `CHANGELOG.md` | 使用说明 / 逐版本修改记录 |
 
-`demo/` 中的订单源文件用于演示检出效果，包含真实订单号、客户名与 PO/二维表/PI 原件，用户已确认原样上传；使用时不要改动原件，复制后测试。OCR 依赖约 165 MB，超出单文件入库限制，放在 [GitHub Releases](https://github.com/Aaron-YuchengZhu/order-audit/releases)；Release 中完整包名为 ASCII 的 `order-audit-v2.7.0-full-py313-win64.zip`，与本地中文名完整包 SHA256 一致。仓库 `release/` 只放 skill 本体与说明。
+`demo/` 中的订单源文件用于演示检出效果，包含真实订单号、客户名与 PO/二维表/PI 原件，用户已确认原样上传；使用时不要改动原件，复制后测试。OCR 依赖约 165 MB，超出单文件入库限制，放在 [GitHub Releases](https://github.com/Aaron-YuchengZhu/order-audit/releases)；Release 中完整包名为 ASCII 的 `order-audit-v2.7.1-full-py313-win64.zip`，与本地中文名完整包 SHA256 一致。仓库 `release/` 只放 skill 本体与说明。
 
 ---
 
@@ -103,7 +103,8 @@ python skill/order-audit/python/bootstrap.py --doctor     # OCR 4/4，openpyxl/x
 | 2.6.4 | 2026-12-16 | 双向缺失/多余显性化、位置 sph/cyl 化、问题文件名列简化 |
 | 2.6.5 | 2026-12-16 | 写反配对改 bitmask DP 全局最优，消除串位与假格 |
 | 2.6.6 | 2026-12-16 | 问题列箭头化、位置列区域化、对外措辞统一；两线同口径 |
-| **2.7.0** | 2026-12-21 | 光度写反早退修复、Base 弯度数量档位核对、PO 文件名技术 token 核对 |
+| 2.7.0 | 2026-12-21 | 光度写反早退修复、Base 弯度数量档位核对、PO 文件名技术 token 核对 |
+| **2.7.1** | 2026-12-21 | 泛化测试补丁：中文品名紧邻 HCT/HMC/PMC/EMI 时文件名 token 也能命中 |
 
 ---
 
